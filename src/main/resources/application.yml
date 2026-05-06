@@ -1,0 +1,25 @@
+spring:
+  application:
+    name: api-gateway
+  config:
+    import: ${SPRING_CONFIG_IMPORT:optional:configserver:http://config-server:8888}
+
+server:
+  port: ${SERVER_PORT:8080}
+
+services:
+  customer:
+    url: ${CUSTOMER_SERVICE_URL:http://localhost:8091}
+  product:
+    url: ${PRODUCT_SERVICE_URL:http://localhost:8092}
+  cart:
+    url: ${CART_SERVICE_URL:http://localhost:8093}
+  purchase:
+    url: ${PURCHASE_SERVICE_URL:http://localhost:8094}
+  invoice:
+    url: ${INVOICE_SERVICE_URL:http://localhost:8095}
+
+eureka:
+  client:
+    serviceUrl:
+      defaultZone: ${EUREKA_CLIENT_SERVICEURL_DEFAULTZONE:http://localhost:8761/eureka/}
