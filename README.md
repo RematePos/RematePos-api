@@ -1,108 +1,92 @@
-🔌 RematePos-API
+# RematePOS API Gateway
 
-API REST para el Sistema de Punto de Venta RematePOS
+Spring Boot API Gateway for RematePOS. This service is the single HTTP entry point used by the React frontend and routes requests to the backend microservices.
 
-📖 Descripción
+## Current Status
 
-RematePos-API es la puerta de entrada para todos los servicios del sistema rematePOS, una plataforma distribuida diseñada para la gestión eficiente de remates y comercios tipo POS. Utilizando Java y Spring Boot, esta API expone los servicios necesarios para interactuar con las funciones esenciales del sistema, tales como autenticación, gestión de usuarios, inventarios, ventas y facturación electrónica.
+- Runs on port `8080`.
+- Routes requests to customer, product, cart, purchase, and invoice services.
+- Supports local development through environment variables.
+- Removes duplicated downstream CORS headers and applies a single allowed origin for the frontend.
+- JWT validation at the gateway is planned for a later security user story.
 
-Diseñada con un enfoque en seguridad, escalabilidad y facilidad de integración, RematePos-API garantiza la correcta comunicación entre los microservicios que conforman el backend, y está preparada para integrarse con los requisitos legales de facturación electrónica de la DIAN.
+## Routes
 
-🏗️ Características Principales
+| Frontend path | Target service |
+| --- | --- |
+| `/api/v1/customers/**` | `customer-microservice` |
+| `/api/v1/products/**` | `product-microservice` |
+| `/api/v1/categories/**` | `product-microservice` |
+| `/api/v1/carts/**` | `cart-microservice` |
+| `/api/v1/purchases/**` | `purchase-microservice` |
+| `/api/v1/invoices/**` | `invoice-microservice` |
 
-🚀 API REST para la gestión de usuarios, ventas, inventarios y facturación electrónica.
+## Local Environment
 
-🔐 Autenticación JWT: Implementación de tokens JWT para asegurar la comunicación entre microservicios.
+Copy `.env.example` values into your shell environment or pass them through Docker Compose.
 
-🧑‍💻 Enfoque Microservicios: Arquitectura desacoplada para una mayor escalabilidad y flexibilidad.
+Default local URLs:
 
-🧾 Preparada para Facturación Electrónica DIAN: Integración futura con los sistemas de la DIAN para cumplir con la normativa colombiana.
+```text
+CUSTOMER_SERVICE_URL=http://localhost:8091
+PRODUCT_SERVICE_URL=http://localhost:8092
+CART_SERVICE_URL=http://localhost:8093
+PURCHASE_SERVICE_URL=http://localhost:8094
+INVOICE_SERVICE_URL=http://localhost:8095
+```
 
-📦 Despliegue con Docker: Facilita el proceso de despliegue y escalado en contenedores.
+For Docker networking, override those values with service DNS names such as `http://customer-microservice:8091`.
 
-🔧 Requisitos
+## Build
 
-Java 11+: Necesario para ejecutar la aplicación.
+```bash
+mvn clean package -DskipTests
+```
 
-Docker: Usado para el despliegue del servicio en contenedores.
+If Maven is not installed locally, use any available Maven wrapper and point it to this project:
 
-Maven: Para gestionar dependencias y la construcción del proyecto.
+```powershell
+..\RematePos-Backend-develop\microservices\customer-microservice\mvnw.cmd -f pom.xml clean package -DskipTests
+```
 
-Postman/Insomnia: Herramientas recomendadas para probar los endpoints de la API.
+## Run
 
-🚀 Instalación
+```bash
+java -jar target/rematepos-api-0.0.1-SNAPSHOT.jar
+```
 
-Clona el repositorio:
+## Smoke Tests
 
-git clone https://github.com/RematePos/RematePos-API.git
+With backend services running:
 
-Ingresa al directorio del proyecto:
+```bash
+curl http://localhost:8080/api/v1/products
+curl http://localhost:8080/api/v1/customers
+curl "http://localhost:8080/api/v1/invoices/recent?limit=8"
+```
 
-cd RematePos-API
+CORS check:
 
-Si deseas usar Docker, construye las imágenes de los contenedores:
+```bash
+curl -i -H "Origin: http://localhost:3000" "http://localhost:8080/api/v1/invoices/recent?limit=8"
+```
 
-docker-compose up --build
+The response must contain a single `Access-Control-Allow-Origin` header.
 
-Si prefieres ejecutar el proyecto localmente, asegúrate de tener Java 11+ y Maven instalados. Luego, sigue estos pasos:
+## Git Flow
 
-Construye el proyecto:
+This work belongs to:
 
-mvn clean install
+```text
+feature/HU-053-CAVY-api-gateway
+```
 
-Ejecuta la aplicación:
+Expected conventional commits:
 
-mvn spring-boot:run
-
-La API estará disponible en http://localhost:8080
-.
-
-🔑 Endpoints de la API
-Auth Service
-
-POST /auth/login: Inicia sesión y obtiene un JWT.
-
-POST /auth/register: Registra un nuevo usuario en el sistema.
-
-Sales Service
-
-POST /sales: Registra una nueva venta.
-
-GET /sales/{saleId}: Obtiene la información de una venta específica.
-
-Inventory Service
-
-GET /inventory/products/{id}: Obtiene los detalles de un producto.
-
-PUT /inventory/stock/decrease: Actualiza el stock de un producto después de una venta.
-
-Billing Service
-
-POST /billing/generate: Genera la factura para una venta.
-
-POST /billing/dian: Envía la factura electrónica al DIAN para su validación.
-
-🤝 Contribuciones
-
-Las contribuciones son bienvenidas. Para colaborar, sigue estos pasos:
-
-Forkea el repositorio.
-
-Crea una nueva rama:
-
-git checkout -b feature/nueva-característica
-
-Realiza tus cambios.
-
-Haz commit de tus cambios:
-
-git commit -am 'Añadir nueva característica'
-
-Push a la rama:
-
-git push origin feature/nueva-característica
-
-Crea un Pull Request.
-
-
-   
+```text
+feat(HU-053): add API Gateway Spring Boot project
+feat(HU-053): configure backend service routes
+fix(HU-053): resolve duplicated CORS configuration
+chore(HU-053): configure gateway environment variables
+docs(HU-053): update API Gateway README
+```
